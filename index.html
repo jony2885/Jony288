@@ -58,7 +58,21 @@ label{font-size:13px;font-weight:bold;color:#43566a}
 </div><button type="submit">Submit Request</button></form>
 </section>
 <section id="myrequests" class="panel hidden"><h3>My Requests</h3><div id="myRequestList" class="muted">Loading...</div></section>
-<section id="admin" class="panel hidden"><h3>Admin Panel — Item Approval</h3><p class="muted">Pending request অনুমোদন করলে Inventory-তে যোগ হবে।</p><div id="adminRequests">Loading...</div></section>
+<section id="admin" class="panel hidden">
+<h3>Admin Panel</h3>
+<div class="card">
+<h3>＋ Admin সরাসরি Item যোগ করুন</h3>
+<form id="adminAddForm"><div class="formgrid">
+<div><label>Category</label><select id="adminCategory"><option>Machine Equipment</option><option>General Items</option></select></div>
+<div><label>Folder / Machine Name</label><input id="adminFolder" placeholder="Folder বা Machine-এর নাম" required></div>
+<div><label>Code</label><input id="adminCode" required></div><div><label>Rack Number</label><input id="adminRack" required></div>
+<div><label>Number</label><input id="adminNumber" required></div><div><label>Row Name</label><input id="adminRowName" required></div>
+</div><button type="submit">Save Item to Inventory</button></form>
+</div>
+<h3>Item Approval Requests</h3>
+<p class="muted">User-এর পাঠানো Pending Request অনুমোদন বা বাতিল করতে পারবে।</p>
+<div id="adminRequests">Loading...</div>
+</section>
 </section>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -112,6 +126,28 @@ $("search").addEventListener("input",renderInventory);
 document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{activeCategory=b.dataset.cat;document.querySelectorAll("[data-cat]").forEach(x=>x.classList.toggle("active",x===b));renderInventory();});
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 function showTab(t){activeTab=t;["inventory","request","myrequests","admin"].forEach(id=>$(id).classList.toggle("hidden",id!==t));document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===t));}
+$("adminAddForm").onsubmit=async e=>{
+ e.preventDefault();
+ if(!isAdmin||!currentUser){alert("শুধু Admin Item যোগ করতে পারবেন।");return;}
+ const data={
+  category:$("adminCategory").value,
+  folder:$("adminFolder").value.trim(),
+  code:$("adminCode").value.trim(),
+  rack:$("adminRack").value.trim(),
+  number:$("adminNumber").value.trim(),
+  rowName:$("adminRowName").value.trim(),
+  createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+  createdBy:currentUser.uid,
+  createdByEmail:currentUser.email
+ };
+ try{
+  await db.collection("items").add(data);
+  e.target.reset();
+  alert("Item সফলভাবে Inventory-তে যোগ হয়েছে।");
+  await refreshData();
+  showTab("inventory");
+ }catch(err){alert("Item যোগ হয়নি: "+err.message);}
+};
 $("requestForm").onsubmit=async e=>{
  e.preventDefault();if(!currentUser)return;
  const data={category:$("category").value,folder:$("folder").value.trim(),code:$("code").value.trim(),rack:$("rack").value.trim(),number:$("number").value.trim(),rowName:$("rowName").value.trim(),ownerUid:currentUser.uid,ownerEmail:currentUser.email,status:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()};
