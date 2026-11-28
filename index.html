@@ -46,7 +46,7 @@ label{font-size:13px;font-weight:bold;color:#43566a}
 <h3>Saved Inventory</h3>
 <div class="tabs"><button class="active" data-cat="All">All Items</button><button data-cat="Machine Equipment">Machine Equipment</button><button data-cat="General Items">General Items</button></div>
 <input id="search" placeholder="Search Code, Rack Number, Number, Row Name...">
-<div id="inventoryList" class="muted">Loading...</div>
+<div id="folderView" class="hidden"></div><div id="inventoryList" class="muted">Loading...</div>
 </section>
 <section id="request" class="panel hidden">
 <h3>New Item Request</h3><p class="muted">তথ্য Admin-এর কাছে যাবে। Admin অনুমোদন করলে Inventory-তে দেখা যাবে।</p>
@@ -91,7 +91,7 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.firestore();
 const ADMIN_EMAIL="chatgptj099@gmail.com";
-let currentUser=null,isAdmin=false,inventory=[],requests=[],activeCategory="All",activeTab="inventory";
+let currentUser=null,isAdmin=false,inventory=[],requests=[],activeCategory="All",activeTab="inventory",openedFolder=null;
 const $=id=>document.getElementById(id);
 function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function message(id,s){$(id).textContent=s;}
@@ -120,9 +120,22 @@ async function refreshData(){
 function renderInventory(){
  const q=$("search").value.trim().toLowerCase();
  const list=inventory.filter(x=>(activeCategory==="All"||x.category===activeCategory)&&[x.category,x.folder,x.code,x.rack,x.number,x.rowName].join(" ").toLowerCase().includes(q));
- $("inventoryList").innerHTML=list.length?list.map(x=>`<div class="item"><strong>${esc(x.code||"No Code")}</strong> <small>(${esc(x.category||"")})</small><div>Folder: ${esc(x.folder)} · Rack: ${esc(x.rack)} · Number: ${esc(x.number)} · Row: ${esc(x.rowName)}</div>${isAdmin?`<p><button class="danger" onclick="deleteItem('${x.id}')">Delete</button></p>`:""}</div>`).join(""):"কোনো তথ্য পাওয়া যায়নি।";
+ if(openedFolder){
+  const inside=list.filter(x=>x.category===openedFolder.category&&((x.folder||"Unnamed Folder")===(openedFolder.folder||"Unnamed Folder")));
+  $("folderView").classList.remove("hidden");$("inventoryList").classList.add("hidden");
+  $("folderView").innerHTML=`<p><button class="secondary" onclick="closeFolder()">← সব Folder</button></p><h3>${esc(openedFolder.folder)}</h3><p class="muted">${esc(openedFolder.category)} · মোট ${inside.length}টি Item</p>${isAdmin?'<button onclick="addToOpenedFolder()">＋ এই Folder-এ নতুন Item যোগ করুন</button>':''}${inside.length?inside.map(x=>`<div class="item"><strong>${esc(x.code||"No Code")}</strong><div>Rack: ${esc(x.rack)} · Number: ${esc(x.number)} · Row: ${esc(x.rowName)}</div>${isAdmin?`<p><button class="danger" onclick="deleteItem('${x.id}')">Delete</button></p>`:""}</div>`).join(""):"এই Folder-এ এখনো কোনো Item নেই।"}`;
+  return;
+ }
+ $("folderView").classList.add("hidden");$("inventoryList").classList.remove("hidden");
+ const groups={};list.forEach(x=>{const k=(x.category||"")+"|||"+(x.folder||"Unnamed Folder");if(!groups[k])groups[k]={category:x.category||"",folder:x.folder||"Unnamed Folder",items:[]};groups[k].items.push(x);});
+ const arr=Object.values(groups);
+ $("inventoryList").innerHTML=arr.length?arr.map((g,i)=>`<div class="item"><strong>📁 ${esc(g.folder)}</strong><div class="muted">${esc(g.category)} · ${g.items.length}টি Item</div><p><button onclick="openFolder(${i})">Open Folder</button></p></div>`).join(""):"কোনো Folder পাওয়া যায়নি।";
+ window._folderGroups=arr;
 }
-$("search").addEventListener("input",renderInventory);
+window.openFolder=i=>{const g=window._folderGroups?.[i];if(!g)return;openedFolder={category:g.category,folder:g.folder};renderInventory();};
+window.closeFolder=()=>{openedFolder=null;renderInventory();};
+window.addToOpenedFolder=()=>{if(!isAdmin||!openedFolder)return;$("adminCategory").value=openedFolder.category;$("adminFolder").value=openedFolder.folder;showTab("admin");$("adminCode").focus();};
+$("search").addEventListener("input",()=>{openedFolder=null;renderInventory();});
 document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{activeCategory=b.dataset.cat;document.querySelectorAll("[data-cat]").forEach(x=>x.classList.toggle("active",x===b));renderInventory();});
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
 function showTab(t){activeTab=t;["inventory","request","myrequests","admin"].forEach(id=>$(id).classList.toggle("hidden",id!==t));document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===t));}
