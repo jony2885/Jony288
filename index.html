@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b4da2">
+<title>Rack Management</title>
+<style>
+:root{--navy:#073b85;--blue:#0b55bd;--bright:#1769e8;--pale:#eaf2ff;--ink:#17243a;--muted:#64748b;--line:#dbe5f2;--bg:#f4f7fc;--red:#d93636;--green:#138448}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Roboto,"Segoe UI",Arial,sans-serif}button,input,textarea{font:inherit}button{border:0;cursor:pointer;font-weight:700;border-radius:11px;padding:11px 15px;background:var(--bright);color:#fff;box-shadow:0 3px 8px #0b55bd20}button.secondary{background:#e9f1fd;color:#174b91;box-shadow:none}button.danger{background:var(--red)}button.success{background:var(--green)}button.small{padding:7px 10px;font-size:12px}.hidden{display:none!important}
+.topbar{height:62px;background:linear-gradient(110deg,var(--navy),#1262c9);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 max(16px,calc((100% - 1120px)/2));position:sticky;top:0;z-index:5}.brand{font-size:19px;font-weight:800;display:flex;gap:10px;align-items:center}.brandIcon{width:35px;height:35px;border:2px solid #fff;border-radius:10px;display:grid;place-items:center}.topRight{display:flex;align-items:center;gap:9px}.avatar{width:34px;height:34px;border-radius:50%;background:#d9e9ff;color:#164a8d;display:grid;place-items:center;font-weight:800}
+.wrap{max-width:1120px;margin:24px auto;padding:0 15px}.card{background:#fff;border:1px solid #e3eaf4;border-radius:17px;padding:20px;box-shadow:0 5px 18px #153b6810;margin-bottom:16px}h1,h2,h3,p{margin-top:0}h2{font-size:22px;margin-bottom:8px}.muted{color:var(--muted);font-size:13px;line-height:1.5}.login{max-width:440px;margin:45px auto;padding:0;overflow:hidden;text-align:center}.hero{background:linear-gradient(145deg,#063b87,#1769d6);color:#fff;padding:34px 20px}.hero .ico{font-size:58px}.hero h1{margin:8px 0}.loginBody{padding:24px}.google{width:100%;padding:14px}.welcome{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.role{background:#e8f1ff;color:#0b55bd;border-radius:20px;padding:7px 12px;font-size:12px;font-weight:800}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.tabs button{background:#e6eef9;color:#16477f;box-shadow:none}.tabs button.active{background:#0b55bd;color:#fff}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.toolbar h2{margin:0}.search{max-width:360px;margin:0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0}.stat{background:linear-gradient(135deg,#e8f2ff,#f8fbff);border:1px solid #d6e5fa;border-radius:14px;padding:15px}.stat b{display:block;font-size:23px;color:#104b9b}.stat span{font-size:12px;color:#63758b}
+input,textarea{width:100%;padding:12px;border:1px solid #cbd8e8;border-radius:10px;margin:6px 0 13px;background:#fff;color:var(--ink)}label{display:block;font-size:13px;font-weight:700;color:#455a73}.tableWrap{overflow:auto;border:1px solid #d9e3f0;border-radius:12px;margin-top:15px}table{width:100%;border-collapse:collapse;min-width:850px;font-size:14px}th{background:#1059bf;color:#fff;padding:13px 11px;text-align:left;white-space:nowrap}td{padding:12px 11px;border-top:1px solid #e1e8f2;white-space:nowrap}tbody tr:nth-child(even){background:#f7faff}.formPanel{margin-top:16px;background:#f8fbff;border:1px solid #dce8f7;border-radius:14px;padding:17px}.formGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 13px}.bulkRow{display:grid;grid-template-columns:30px repeat(6,minmax(100px,1fr));gap:7px;align-items:center;margin:8px 0}.bulkRow input{margin:0}.bulkActions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.requestCard{border:1px solid #dce6f3;border-radius:13px;padding:15px;margin:10px 0;background:#fff}.requestCard p{font-size:13px;color:#4b5f78;margin:7px 0}.empty{padding:25px;text-align:center;color:#718096;background:#f8faff;border:1px dashed #cbd8e8;border-radius:13px;margin-top:15px}.status{font-size:12px;font-weight:800}.pending{color:#a56a00}
+@media(max-width:650px){.topbar{height:57px;padding:0 12px}.brand{font-size:16px}.wrap{margin:14px auto;padding:0 10px}.card{padding:15px}.stats{grid-template-columns:1fr 1fr}.formGrid{grid-template-columns:1fr}.search{max-width:none;flex-basis:100%}.login{margin:20px auto}}
+
+/* Home dashboard inspired by the supplied warehouse mockup */
+.home-screen{min-height:calc(100vh - 62px);margin:-24px -15px -10px;padding:28px 22px 34px;display:flex;flex-direction:column;gap:20px;justify-content:center;position:relative;overflow:hidden;background:
+radial-gradient(ellipse at 50% 18%,rgba(255,255,255,.96) 0%,rgba(225,244,255,.88) 34%,transparent 68%),
+linear-gradient(180deg,#bfe7ff 0%,#d9f1ff 34%,#8ed0ff 72%,#0787e8 100%);}
+.home-screen:before{content:"";position:absolute;left:-12%;right:-12%;top:20%;height:34%;background:rgba(83,183,250,.25);border-radius:48% 52% 0 0/28% 35% 0 0;transform:rotate(-5deg);pointer-events:none}
+.home-screen:after{content:"";position:absolute;left:-12%;right:-12%;bottom:-3%;height:24%;background:
+linear-gradient(165deg,rgba(103,201,255,.85) 0 28%,rgba(31,158,242,.92) 29% 57%,#087fe0 58% 100%);clip-path:polygon(0 28%,18% 18%,38% 38%,58% 44%,78% 25%,100% 0,100% 100%,0 100%);pointer-events:none}
+.home-screen>*{position:relative;z-index:2}
+.home-brand{margin:0 auto 2px;width:min(100%,560px);padding:8px 10px 12px;text-align:center;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;color:#12395f}
+.home-brand .cube{display:none}
+.home-brand h1{font-size:clamp(25px,5.4vw,38px);margin:0;letter-spacing:.7px;font-weight:900;color:#0b3764;text-shadow:0 2px 0 rgba(255,255,255,.45)}
+.home-brand p{margin:7px auto 0;color:#174d78;font-size:clamp(11px,2.8vw,14px);font-weight:900;letter-spacing:clamp(1px,.45vw,2.5px);line-height:1.5;text-transform:uppercase;padding:0;width:fit-content;max-width:100%;border:0}
+.home-action{width:min(100%,850px);min-height:150px;margin:0 auto;border:2px solid rgba(255,255,255,.78);border-radius:28px;background:rgba(224,244,255,.72);color:#102f4d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;box-shadow:0 12px 28px rgba(5,46,87,.16);backdrop-filter:blur(8px);font-size:clamp(22px,4.8vw,34px);letter-spacing:.3px;transition:transform .15s,background .15s}
+.home-action:active{transform:scale(.985);background:rgba(255,255,255,.88)}
+.home-action .home-icon{font-size:48px;line-height:1;color:#145b91;font-weight:400}
+.home-user{display:flex;justify-content:center;align-items:center;gap:10px;color:#12395f;font-weight:700}
+.home-user .role{background:rgba(255,255,255,.75)}
+@media(max-width:650px){.home-screen{min-height:calc(100vh - 57px);margin:-14px -10px -10px;padding:22px 12px;gap:15px}.home-action{min-height:132px;border-radius:23px}.home-brand{border-radius:20px}}
+
+
+/* Item List: only search and the inventory table */
+#inventoryView{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0!important}
+#inventoryView>.toolbar,#inventoryView>.stats,#inventoryView>#itemFormPanel,#inventoryView>.formPanel{display:none!important}
+#inventoryView>#itemSearch{display:block;width:100%;margin:0 0 12px!important;background:#fff;border:1px solid #cbd9e6;border-radius:13px;padding:14px 16px;font-size:16px;box-shadow:0 3px 12px rgba(12,52,88,.07)}
+#inventoryView>#itemsTable{display:block;background:#fff;border-radius:14px;overflow:auto;box-shadow:0 4px 18px rgba(12,52,88,.08)}
+#inventoryView #itemsTable table{width:100%;border-collapse:collapse;min-width:650px}
+#inventoryView #itemsTable th,#inventoryView #itemsTable td{padding:11px 10px;border-bottom:1px solid #e7edf3;text-align:left;white-space:normal}
+#inventoryView #itemsTable th{position:sticky;top:0;background:#eaf3fb;color:#173b67;font-size:13px}
+#inventoryView #itemsTable td{font-size:13px;color:#263b50}
+#inventoryView #itemsTable .empty{padding:24px;text-align:center}
+
+
+.total-items-footer{margin-top:14px;padding:12px 16px;color:#07529a;font-weight:700;font-size:15px;text-align:left;background:rgba(224,240,255,.9);border-radius:12px}
+
+
+/* Add New Item and Bulk Add standalone pages */
+.page-card{background:rgba(194,214,228,.78)!important;border:1px solid rgba(255,255,255,.72)!important;backdrop-filter:blur(12px);box-shadow:0 10px 28px rgba(5,43,76,.18)!important;border-radius:18px!important;padding:22px!important;margin-top:24px!important}
+.page-card h2{color:#fff;text-shadow:0 2px 5px rgba(0,0,0,.35);font-size:22px;margin-bottom:22px}
+.page-card label{color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.45);font-size:15px}
+.page-card input,.page-card textarea{background:rgba(35,58,79,.62);color:#fff;border:1px solid rgba(255,255,255,.55);border-radius:12px;min-height:52px}
+.page-card input::placeholder,.page-card textarea::placeholder{color:#e4edf6}
+.page-card textarea{min-height:230px;resize:vertical}
+.page-card .muted{color:#f1f7fc;text-shadow:0 1px 3px rgba(0,0,0,.28);font-size:14px}
+.page-actions{display:flex;flex-direction:column;gap:14px;margin-top:12px}
+.page-actions button{width:100%;min-height:52px;font-size:16px;border-radius:10px}
+.page-actions .success{background:#138b50}
+#bulkPreview{margin-top:20px;background:rgba(255,255,255,.92);padding:12px;border-radius:12px;color:#17243a}
+#bulkPreview h3{color:#174b91}
+#bulkPreview .tableWrap{max-width:100%;overflow:auto}
+#bulkPreview table{min-width:760px}
+#bulkPreview input{background:#fff;color:#17243a;border:1px solid #cbd8e8;min-height:38px}
+@media(max-width:650px){.page-card{margin:18px 0!important;padding:18px!important}.page-card textarea{min-height:230px}.page-card .formGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}.page-card input{min-height:52px;padding:10px}.page-card label{font-size:14px}}
+
+</style>
+</head><body>
+<header class="topbar"><div class="brand"><span class="brandIcon">▤</span>Rack Management</div><div class="topRight"><span id="topUser" class="muted" style="color:#e8f1ff"></span><span id="topAvatar" class="avatar hidden">U</span><button id="logoutBtn" class="secondary hidden">Logout</button></div></header>
+<main class="wrap">
+<section id="loginScreen" class="card login"><div class="hero"><div class="ico">▥</div><h1>Rack Management</h1><p>Organize · Manage · Access</p></div><div class="loginBody"><button id="loginBtn" class="google">🌐 Sign in with Google</button><p id="loginMessage" class="muted" style="margin-top:15px"></p><p class="muted">Secure access with your Google Account</p></div></section>
+<section id="appScreen" class="hidden">
+<div id="homeScreen" class="home-screen">
+  <div class="home-user"><span id="homeWelcome">Welcome</span><span id="homeRole" class="role">USER</span></div>
+  <div class="home-brand"><div class="cube">⬡</div><h1>Materials Management</h1><p>WAREHOUSE INVENTORY SYSTEM</p></div>
+  <button class="home-action" onclick="openHomeSection('inventory')"><span class="home-icon">▤</span><span>ITEM LIST</span></button>
+  <button class="home-action" onclick="openHomeSection('add')"><span class="home-icon">＋</span><span>ADD NEW ITEM</span></button>
+  <button class="home-action" onclick="openHomeSection('bulk')"><span class="home-icon">▦</span><span>BULK ADD ITEMS</span></button>
+  <button class="home-action" id="homeAdminButton" onclick="openHomeSection('admin')" style="display:none"><span class="home-icon">☷</span><span>ADMIN REQUESTS</span></button>
+</div>
+<div id="appContent" class="hidden"><div class="card welcome"><div><div class="muted">Welcome,</div><strong id="welcomeName">User</strong></div><span id="roleBadge" class="role">USER</span></div>
+<nav class="tabs"><button onclick="backHome()">⌂ Home</button><button class="active" data-tab="inventory">Item List</button><button id="adminTab" data-tab="admin" class="hidden">Admin Panel</button></nav>
+<section id="inventoryView" class="card">
+
+<input id="itemSearch" class="search" placeholder="Search Tag No, Code, Name, Rack, Column or Row..." oninput="renderItems()">
+<div id="itemsTable"></div>
+<div id="totalItemsFooter" class="total-items-footer">Total Items: 0</div>
+<div id="itemFormPanel" class="hidden"></div>
+</section>
+<section id="addPage" class="card page-card hidden">
+<h2>Add New Item</h2><form id="itemForm"><div class="formGrid">
+<div><label>Tag No</label><input id="itemTag" placeholder="Enter Tag No"></div>
+<div><label>Code</label><input id="itemCode" placeholder="Enter Code"></div>
+<div><label>Name</label><input id="itemName" placeholder="Enter Name"></div>
+<div><label>Rack</label><input id="itemRack" placeholder="Enter Rack"></div>
+<div><label>Column</label><input id="itemColumn" placeholder="Enter Column"></div>
+<div><label>Row</label><input id="itemRow" placeholder="Enter Row"></div>
+</div><div class="page-actions"><button id="itemSaveBtn" class="success" type="submit">SAVE</button><button type="button" class="secondary" onclick="backHome()">BACK</button></div></form></section>
+<section id="bulkPage" class="card page-card hidden">
+<h2>Bulk Add Items</h2><p class="muted">Paste many items at once. One item per line. Separate columns with TAB (from Excel) or | (pipe).</p><p class="muted">Order: Tag No | Code | Name | Rack | Column | Row. All six fields are used in this order.</p>
+<textarea id="bulkPaste" rows="9" placeholder="Tag No    Code    Name    Rack    Column    Row"></textarea>
+<div class="page-actions"><button type="button" class="success" onclick="previewBulk()">PREVIEW ITEMS</button><button type="button" class="secondary" onclick="backHome()">BACK</button></div>
+<div id="bulkPreview" class="hidden"></div></section>
+<section id="myRequestsView" class="card hidden"><h2>My Requests</h2><div id="myRequestsList"></div></section>
+<section id="adminView" class="card hidden"><h2>Pending Item Requests</h2><p class="muted">একটি একটি করে অথবা একসঙ্গে একাধিক Request Approve/Reject করতে পারবেন।</p><div id="pendingBulkActions" class="toolbar hidden"><label><input type="checkbox" id="selectAllPending" style="width:auto;margin-right:6px">সব Select</label><button class="success" onclick="bulkDecision('approved')">Approve Selected</button><button class="danger" onclick="bulkDecision('rejected')">Reject Selected</button></div><div id="pendingList"></div></section>
+</div></section></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig={apiKey:"AIzaSyA_jZIVA8s7pksyPvAUwORnQ8VDAGzrn4c",authDomain:"rack-management-app.firebaseapp.com",projectId:"rack-management-app",storageBucket:"rack-management-app.firebasestorage.app",messagingSenderId:"751468476747",appId:"1:751468476747:web:86a9136e781885348790ce",measurementId:"G-SQ86T3G1KM"};
+firebase.initializeApp(firebaseConfig);const auth=firebase.auth(),db=firebase.firestore(),ADMIN_EMAIL="chatgptj099@gmail.com";
+const $=id=>document.getElementById(id);let user=null,isAdmin=false,items=[],pending=[],editingId=null,bulkRows=[];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+window.openHomeSection=mode=>{
+  $("homeScreen").classList.add("hidden");
+  $("appContent").classList.remove("hidden");
+  ["inventoryView","myRequestsView","adminView","addPage","bulkPage"].forEach(id=>$(id).classList.add("hidden"));
+  $("appContent").querySelector(".welcome").classList.add("hidden");
+  $("appContent").querySelector(".tabs").classList.add("hidden");
+  if(mode==="inventory"){ $("inventoryView").classList.remove("hidden"); loadItems(); }
+  if(mode==="add"){ $("addPage").classList.remove("hidden"); showItemForm(false); }
+  if(mode==="bulk"){ $("bulkPage").classList.remove("hidden"); clearBulk(); }
+  if(mode==="admin"){ $("adminView").classList.remove("hidden"); loadPending(); }
+  if(mode==="myRequests"){ backHome(); return; }
+  window.scrollTo(0,0);
+};
+window.backHome=()=>{if(location.hash){history.replaceState({rackPage:"home"}, "", location.pathname+location.search);} $("appContent").classList.add("hidden");$("homeScreen").classList.remove("hidden");$("appContent").querySelector(".welcome").classList.remove("hidden");$("appContent").querySelector(".tabs").classList.remove("hidden");window.scrollTo(0,0)};
+window.addEventListener("popstate",()=>{backHome();});
+function showTab(tab){["inventoryView","myRequestsView","adminView","addPage","bulkPage"].forEach(id=>$(id).classList.add("hidden"));$("appContent").querySelector(".welcome").classList.remove("hidden");$("appContent").querySelector(".tabs").classList.remove("hidden");$(tab==="inventory"?"inventoryView":tab==="myRequests"?"myRequestsView":"adminView").classList.remove("hidden");document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab))}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>{if(b.dataset.tab==="inventory"){showTab("inventory");loadItems()}if(b.dataset.tab==="admin"&&isAdmin)loadPending()});
+$("loginBtn").onclick=async()=>{try{$("loginMessage").textContent="Connecting to Google...";let p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});await auth.signInWithPopup(p)}catch(e){$("loginMessage").textContent="Login failed: "+e.message+" (Chrome browser-এ খুলে চেষ্টা করুন)"}};
+$("logoutBtn").onclick=()=>auth.signOut();
+auth.onAuthStateChanged(u=>{user=u;if(!u){$("loginScreen").classList.remove("hidden");$("appScreen").classList.add("hidden");$("logoutBtn").classList.add("hidden");$("topAvatar").classList.add("hidden");$("topUser").textContent="";return}isAdmin=(u.email||"").toLowerCase()===ADMIN_EMAIL;$("loginScreen").classList.add("hidden");$("appScreen").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");$("topAvatar").classList.remove("hidden");$("topAvatar").textContent=(u.displayName||u.email||"U").charAt(0).toUpperCase();$("topUser").textContent=u.displayName||"";$("welcomeName").textContent=u.displayName||u.email;$("homeWelcome").textContent=u.displayName||u.email;$("homeRole").textContent=isAdmin?"ADMIN":"USER";$("homeAdminButton").style.display=isAdmin?"flex":"none";$("homeScreen").classList.remove("hidden");$("appContent").classList.add("hidden");$("roleBadge").textContent=isAdmin?"ADMIN":"USER";$("adminTab").classList.toggle("hidden",!isAdmin);showTab("inventory");$("appContent").classList.add("hidden");$("homeScreen").classList.remove("hidden")});
+async function loadItems(){try{let snap=await db.collection("items").get();items=snap.docs.map(d=>({id:d.id,...d.data()}));renderItems()}catch(e){$("itemsTable").innerHTML=`<div class="empty">Item load failed: ${esc(e.message)}</div>`}}
+function renderItems(){let q=$("itemSearch").value.toLowerCase(),list=items.filter(x=>[x.tagNo,x.code,x.name,x.rack,x.column,x.rowName].join(" ").toLowerCase().includes(q));$("totalItemsFooter").textContent="Total Items: "+items.length;let actionHead=isAdmin?"<th>Action</th>":"";$("itemsTable").innerHTML=list.length?`<div class="tableWrap"><table><thead><tr><th>Tag No</th><th>Code</th><th>Name</th><th>Rack</th><th>Column</th><th>Row</th>${actionHead}</tr></thead><tbody>${list.map(x=>`<tr><td>${esc(x.tagNo)}</td><td>${esc(x.code)}</td><td>${esc(x.name)}</td><td>${esc(x.rack)}</td><td>${esc(x.column)}</td><td>${esc(x.rowName)}</td>${isAdmin?`<td><button class="small" onclick="editItem('${x.id}')">Edit</button> <button class="small danger" onclick="deleteItem('${x.id}')">Delete</button></td>`:""}</tr>`).join("")}</tbody></table></div>`:`<div class="empty">No items found.</div>`}
+window.showItemForm=request=>{editingId=null;$("itemForm").reset();$("itemSaveBtn").textContent=isAdmin?"SAVE":"SEND REQUEST";$("addPage").classList.remove("hidden");};
+window.hideItemForm=()=>$("addPage").classList.add("hidden");
+function readForm(){return{tagNo:$("itemTag").value.trim(),code:$("itemCode").value.trim(),name:$("itemName").value.trim(),rack:$("itemRack").value.trim(),column:$("itemColumn").value.trim(),rowName:$("itemRow").value.trim()}}
+$("itemForm").onsubmit=async e=>{e.preventDefault();if(!user)return;let d=readForm();try{if(isAdmin){if(editingId)await db.collection("items").doc(editingId).update({...d,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});else await db.collection("items").add({...d,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:user.uid});alert("Item saved successfully.")}else{await db.collection("requests").add({...d,ownerUid:user.uid,ownerEmail:user.email,status:"pending",createdAt:firebase.firestore.FieldValue.serverTimestamp()});alert("Request sent to Admin.")}hideItemForm();await loadItems()}catch(err){alert("Could not save: "+err.message)}};
+window.editItem=id=>{if(!isAdmin)return;let x=items.find(i=>i.id===id);if(!x)return;editingId=id;$("itemTag").value=x.tagNo||"";$("itemCode").value=x.code||"";$("itemName").value=x.name||"";$("itemRack").value=x.rack||"";$("itemColumn").value=x.column||"";$("itemRow").value=x.rowName||"";$("itemSaveBtn").textContent="UPDATE ITEM";$("inventoryView").classList.add("hidden");$("addPage").classList.remove("hidden");$("appContent").querySelector(".tabs").classList.add("hidden");window.scrollTo(0,0)};
+window.deleteItem=async id=>{if(!isAdmin||!confirm("Delete this item permanently?"))return;try{await db.collection("items").doc(id).delete();await loadItems()}catch(e){alert("Delete failed: "+e.message)}};
+function parseBulk(text){return text.trim().split(/\r?\n/).filter(Boolean).map(line=>line.includes("\t")?line.split("\t"):line.split("|")).map(a=>a.map(v=>v.trim()));}
+window.previewBulk=()=>{let rows=parseBulk($("bulkPaste").value);if(!rows.length){alert("আগে Excel থেকে তথ্য Paste করুন।");return}if(rows[0].length>=6&&/tag.?no/i.test(rows[0][0]))rows.shift();bulkRows=rows.map(a=>({tagNo:a[0]||"",code:a[1]||"",name:a[2]||"",rack:a[3]||"",column:a[4]||"",rowName:a[5]||""}));if(bulkRows.some(x=>Object.values(x).every(v=>!v))){alert("Paste-এর তথ্য ঠিকভাবে পাওয়া যায়নি। TAB বা | দিয়ে ৬টি কলাম আলাদা করুন।");return}renderBulkPreview()};
+function renderBulkPreview(){$("bulkPreview").classList.remove("hidden");$("bulkPreview").innerHTML=`<h3>Preview (${bulkRows.length} Items)</h3><div class="tableWrap"><table style="min-width:700px"><thead><tr><th>Tag No</th><th>Code</th><th>Name</th><th>Rack</th><th>Column</th><th>Row</th><th>Remove</th></tr></thead><tbody>${bulkRows.map((x,i)=>`<tr>${["tagNo","code","name","rack","column","rowName"].map(k=>`<td><input value="${esc(x[k])}" onchange="updateBulk(${i},'${k}',this.value)" style="min-width:90px;margin:0"></td>`).join("")}<td><button class="small danger" onclick="removeBulk(${i})">×</button></td></tr>`).join("")}</tbody></table></div><div class="bulkActions"><button class="success" onclick="saveBulk()">${isAdmin?"SAVE ALL ITEMS":"SEND ALL REQUESTS"} (${bulkRows.length})</button></div>`}
+window.updateBulk=(i,k,v)=>bulkRows[i][k]=v;window.removeBulk=i=>{bulkRows.splice(i,1);renderBulkPreview()};window.clearBulk=()=>{$("bulkPaste").value="";bulkRows=[];$("bulkPreview").classList.add("hidden")};
+window.saveBulk=async()=>{if(!bulkRows.length)return;if(bulkRows.some(x=>![x.tagNo,x.code,x.name,x.rack,x.column,x.rowName].some(v=>String(v||"").trim()))){alert("প্রতিটি লাইনে অন্তত একটি তথ্য দিন।");return}try{let b=db.batch();bulkRows.forEach(x=>{let ref=isAdmin?db.collection("items").doc():db.collection("requests").doc();let data={...x,createdAt:firebase.firestore.FieldValue.serverTimestamp()};if(isAdmin){data.createdBy=user.uid;b.set(ref,data)}else{data.ownerUid=user.uid;data.ownerEmail=user.email;data.status="pending";b.set(ref,data)}});await b.commit();alert(isAdmin?"সব Item Item List-এ Save হয়েছে।":"সব Item Admin-এর Approval-এর জন্য পাঠানো হয়েছে।");clearBulk();await loadItems()}catch(e){alert("Bulk save failed: "+e.message)}};
+async function loadMyRequests(){showTab("myRequests");$("myRequestsList").innerHTML='<div class="empty">Loading...</div>';try{let s=await db.collection("requests").where("ownerUid","==",user.uid).get(),a=s.docs.map(d=>d.data());$("myRequestsList").innerHTML=a.length?a.map(x=>`<div class="requestCard"><strong>${esc(x.tagNo)} — ${esc(x.code)} — ${esc(x.name)}</strong><p>Rack ${esc(x.rack)} · Column ${esc(x.column)} · Row ${esc(x.rowName)}</p><span class="status ${esc(x.status)}">Status: ${esc(x.status)}</span></div>`).join(""):'<div class="empty">No requests yet.</div>'}catch(e){$("myRequestsList").innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
+async function loadPending(){if(!isAdmin)return;showTab("admin");$("pendingList").innerHTML='<div class="empty">Loading...</div>';try{let s=await db.collection("requests").where("status","==","pending").get();pending=s.docs.map(d=>({id:d.id,...d.data()}));$("pendingBulkActions").classList.toggle("hidden",!pending.length);$("pendingList").innerHTML=pending.length?pending.map(x=>`<div class="requestCard"><label><input class="pendingCheck" type="checkbox" value="${x.id}" style="width:auto;margin-right:8px"> ${esc(x.tagNo)} — ${esc(x.code)} — ${esc(x.name)}</label><p>Rack ${esc(x.rack)} · Column ${esc(x.column)} · Row ${esc(x.rowName)}</p><p>By: ${esc(x.ownerEmail||"User")}</p><div style="display:flex;gap:8px"><button class="success" onclick="approveRequest('${x.id}')">✓ Approve</button><button class="danger" onclick="rejectRequest('${x.id}')">✕ Reject</button></div></div>`).join(""):'<div class="empty">No pending requests.</div>';$("selectAllPending").checked=false}catch(e){$("pendingList").innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
+$("selectAllPending").onchange=e=>document.querySelectorAll(".pendingCheck").forEach(c=>c.checked=e.target.checked);
+window.approveRequest=async id=>bulkDecision("approved",[id]);window.rejectRequest=async id=>bulkDecision("rejected",[id]);
+window.bulkDecision=async(status,ids)=>{if(!isAdmin)return;let chosen=ids||[...document.querySelectorAll(".pendingCheck:checked")].map(c=>c.value);if(!chosen.length){alert("কমপক্ষে একটি Request Select করুন।");return}if(!confirm(`${chosen.length}টি Request ${status==="approved"?"Approve":"Reject"} করবেন?`))return;try{let b=db.batch();chosen.forEach(id=>{let x=pending.find(r=>r.id===id);if(!x)return;let ref=db.collection("requests").doc(id);if(status==="approved"){let item=db.collection("items").doc();b.set(item,{tagNo:x.tagNo,code:x.code,name:x.name,rack:x.rack,column:x.column,rowName:x.rowName,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:user.uid,requestId:id});}b.update(ref,{status,processedAt:firebase.firestore.FieldValue.serverTimestamp(),processedBy:user.uid})});await b.commit();await loadPending();if(status==="approved")await loadItems();alert(`${chosen.length}টি Request ${status==="approved"?"Approve":"Reject"} হয়েছে।`)}catch(e){alert("Action failed: "+e.message)}};
+</script></body></html>
